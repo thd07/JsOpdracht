@@ -13,7 +13,7 @@ block content
   hr
   h2 Voeg een film toe
 
-  form(onsubmit="CreateMovie(); return false;")
+  form(method="POST" action="/")
     div
       label(for="title") Title:
       input#title(type="text" name="title")
@@ -27,14 +27,22 @@ block content
       label(for="length") Length:
       input#length(type="number" name="length")
     div
-      label(for="rating") Rating:
-      input#rating(type="text" name="rating")
+    label(for="rating") Rating:
+    select#rating(name="rating")
+      option(value="G") G
+      option(value="PG") PG
+      option(value="PG-13") PG-13
+      option(value="R") R
+      option(value="NC-17") NC-17
     div
       label(for="special_features") Special Features:
       input#special_features(type="text" name="special_features")
     button(type="submit") Create Movie
+    
+    form(method="PUT" action="/")
+      button(type="submit") Update Movie
 
-  // ############################## code
+  //############################## code
   script.
     // Toggle filmlijst
     function toggleFilms() {
@@ -46,17 +54,3 @@ block content
       }
     }
 
-    // Film toevoegen
-    function CreateMovie() {
-      var title = document.getElementById('title').value;
-      var description = document.getElementById('description').value;
-      var release_year = document.getElementById('release_year').value;
-      var length = document.getElementById('length').value;
-      var rating = document.getElementById('rating').value;
-      var special_features = document.getElementById('special_features').value;
-
-
-      //## replace with proper code
-
- 
-    }

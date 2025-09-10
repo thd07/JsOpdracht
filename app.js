@@ -6,8 +6,8 @@ const cookieParser = require("cookie-parser");
 // const logger = require('morgan');
 const logger = require("./src/util/logger");
 
-const indexRouter = require("./src/routes/MovieIndex");
-const usersRouter = require("./src/routes/MovieUsers");
+const indexRouter = require("./src/routes/IndexRoute");
+const usersRouter = require("./src/routes/AboutRoute");
 
 const app = express();
 

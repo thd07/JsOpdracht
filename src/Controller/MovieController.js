@@ -1,15 +1,24 @@
-const express = require('express');
-const router = express.Router();
 const MovieService = require('../Services/MovieService');
 
 function getAllMovies(req, res, next) {
-
-
-}
-function MakeMovie(title, description, releaseYear, length, rating, specialFeatures) {
-
-    let model = { title: title, description: description, releaseYear: releaseYear, length: length, rating: rating, specialFeatures: specialFeatures }
-    MovieService.CreateMovie(model.title, model.description, model.releaseYear, model.length, model.rating, model.specialFeatures);
+    MovieService.getMovies((err, movies) => {
+        if (err) return next(err);
+        res.render('index', { title: 'Movies', films: movies });
+    });
 }
 
-module.exports = { getAllMovies, MakeMovie };
+function makeMovie(req, res, next) {
+    const { title, description, release_year, length, rating, special_features } = req.body;
+    MovieService.createMovie(title, description, release_year, length, rating, special_features, (err, result) => {
+        if (err) return next(err);
+        res.redirect('/');
+    });
+}
+function updateMovie(req, res, next) {
+    const { film_id, title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features } = req.body;
+    MovieService.updateMovie(film_id, title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, (err, result) => {
+        if (err) return next(err);
+        res.redirect('/');
+    });
+}
+module.exports = { getAllMovies, makeMovie, updateMovie };

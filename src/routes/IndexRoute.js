@@ -1,24 +1,12 @@
-var express = require('express');
-var router = express.Router();
-// const dao = require('../DAO/MovieDAO');
-const MovieController = require('../Controller/Moviecontroller');
+const express = require('express');
+const router = express.Router();
+const MovieController = require('../Controller/MovieController');
 
-/* GET home page. */
-// router.get('/', function (req, res, next) {
-//   const view = 'index';
-//   const model = { title: 'Express' };
-//   res.render(view, model);
-// });
+// Toon alle films en formulier
+router.get('/', MovieController.getAllMovies);
 
-router.get('/', function (req, res, next) {
-  MovieController.getFilms((err, films) => {
-    if (err) return next(err);
-    const view = 'index';
-    const model = { title: 'Films', films: films };
-    res.render(view, model);
-  });
-});
-
-
+// Nieuwe film toevoegen
+router.post('/', MovieController.makeMovie);
+router.put('/', MovieController.updateMovie);
 
 module.exports = router;

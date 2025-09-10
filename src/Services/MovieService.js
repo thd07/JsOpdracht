@@ -1,24 +1,24 @@
 const dao = require('../DAO/MovieDAO');
 
-function getMovies() {
-    let movies = dao.getFilms()
-    return movies;
-}
-
-function CreateMovie(title, description, releaseYear, length, rating, specialFeatures) {
-    const language_id = 1; // default language_id
-    const rental_duration = 3; // default rental_duration
-    const rental_rate = 4.99; // default rental_rate
-    const replacement_cost = 19.99; // default replacement_cost
-    const last_update = new Date(); // current timestamp
-
-    dao.addFilm(title, description, releaseYear, language_id, rental_duration, rental_rate, length, replacement_cost, rating, specialFeatures, last_update, (err, result) => {
-        if (err) {
-            console.error('Error adding movie:', err);
-        } else {
-            console.log('Movie added successfully:', result);
-        }
+function getMovies(callback) {
+    dao.getFilms((err, movies) => {
+        if (err) return callback(err);
+        callback(null, movies);
     });
 }
 
-module.exports = { getMovies, CreateMovie };
+function createMovie(title, description, release_year, length, rating, special_features, callback) {
+    const language_id = 1;
+    const rental_duration = 3;
+    const rental_rate = 4.99;
+    const replacement_cost = 19.99;
+    const last_update = new Date();
+    dao.addFilm(title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, callback);
+}
+
+function updateMovie(film_id, title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, callback) {
+    const last_update = new Date();
+    dao.updateFilm(film_id, title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, callback);
+}
+
+module.exports = { getMovies, createMovie, updateMovie };
