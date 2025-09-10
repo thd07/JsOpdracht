@@ -1,15 +1,5 @@
-const mysql = require('mysql2');
-const { add } = require('winston');
+const connection = require("../DbConnection/DbConnection.js");
 
-// maak connectie
-const connection = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    password: 'Th0m@s2007', // password please do not steal
-    database: 'sakila',
-    port: 3306
-
-});
 
 // functie die films ophaalt
 function getFilms(callback) {
