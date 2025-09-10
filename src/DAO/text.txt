@@ -1,0 +1,1 @@
+dao is data acces object (hier komen de querries)
