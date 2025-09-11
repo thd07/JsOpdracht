@@ -21,4 +21,12 @@ function updateMovie(req, res, next) {
         res.redirect('/');
     });
 }
+
+function MakeOrUpdateMovie(req, res, next) {
+    if (req.body == "new") {
+    }
+    else { }
+}
+
+
 module.exports = { getAllMovies, makeMovie, updateMovie };

@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const MovieController = require('../Controller/MovieController');
+const MovieController = require('../Controller/Moviecontroller');
 
-// Toon alle films en formulier
-router.get('/', MovieController.getAllMovies);
+router.get('/', (req, res, next) => {
+    const view = 'index';
+    const model = { title: 'Home' };
+    res.render(view, model);
+});
 
-// Nieuwe film toevoegen
-router.post('/', MovieController.makeMovie);
-router.put('/', MovieController.updateMovie);
 
 module.exports = router;

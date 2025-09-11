@@ -1,5 +1,5 @@
 const connection = require("../DbConnection/DbConnection.js");
-
+// const AddminConnection = require("../DbConnection/DbConnection.js"); om te gebruiken indien ik dom ben
 
 // functie die films ophaalt
 function getFilms(callback) {
@@ -33,5 +33,6 @@ function deleteFilm(film_id, callback) {
         callback(null, results);
     });
 }
+
 
 module.exports = { addFilm, getFilms, updateFilm, deleteFilm };

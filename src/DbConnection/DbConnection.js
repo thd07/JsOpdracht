@@ -13,4 +13,14 @@ const connection = mysql.createPool({
 
 });
 
-module.exports = connection;
+const AddminConnection = mysql.createPool({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER_ADMIN,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    port: process.env.DB_PORT
+});
+module.exports = connection, AddminConnection;
