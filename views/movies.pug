@@ -1,0 +1,58 @@
+extends layout
+
+block content
+  h1= title
+
+  button(onclick="toggleFilms()") Toon/Verberg Films
+  ul#films-list(style="display:none;")
+    each film in films
+      li= film.title
+
+
+  button.btn.btn-primary(data-bs-toggle="modal" data-bs-target="#createMovieModal") + Nieuwe Film
+
+
+  div.modal.fade#createMovieModal(tabindex="-1" aria-labelledby="createMovieLabel" aria-hidden="true")
+    div.modal-dialog
+      div.modal-content
+        div.modal-header
+          h5.modal-title#createMovieLabel Nieuwe Film Toevoegen
+          button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
+        div.modal-body
+          form(method="POST" action="/")
+            div.mb-3
+              label.form-label(for="title") Title
+              input.form-control#title(type="text" name="title" required)
+            div.mb-3
+              label.form-label(for="description") Description
+              input.form-control#description(type="text" name="description" required)
+            div.mb-3
+              label.form-label(for="release_year") Release Year
+              input.form-control#release_year(type="number" name="release_year" required)
+            div.mb-3
+              label.form-label(for="length") Length
+              input.form-control#length(type="number" name="length")
+            div.mb-3
+              label.form-label(for="rating") Rating
+              select.form-select#rating(name="rating" required)
+                option(value="G") G
+                option(value="PG") PG
+                option(value="PG-13") PG-13
+                option(value="R") R
+                option(value="NC-17") NC-17
+            div.mb-3
+              label.form-label(for="special_features") Special Features
+              input.form-control#special_features(type="text" name="special_features")
+            button.btn.btn-success(type="submit") Create Movie
+
+
+  //############################## Code
+  script.
+    // Toggle filmlijst
+    function toggleFilms() {
+      const list = document.getElementById('films-list');
+      list.style.display = list.style.display === 'none' ? 'block' : 'none';
+    }
+
+
+

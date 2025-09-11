@@ -6,8 +6,9 @@ const cookieParser = require("cookie-parser");
 // const logger = require('morgan');
 const logger = require("./src/util/logger");
 
-const indexRouter = require("./src/routes/MovieIndex");
-const usersRouter = require("./src/routes/MovieUsers");
+const indexRouter = require("./src/routes/IndexRoute.js");
+const AboutRouter = require("./src/routes/AboutRoute.js");
+const MoviesRouter = require("./src/routes/MoviesRoute.js");
 
 const app = express();
 
@@ -23,7 +24,8 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // routes
 app.use("/", indexRouter);
-app.use("/users", usersRouter);
+app.use("/about", AboutRouter);
+app.use("/movies", MoviesRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
