@@ -1,9 +1,9 @@
 const connection = require("../DbConnection/DbConnection.js");
-// const AddminConnection = require("../DbConnection/DbConnection.js"); om te gebruiken indien ik dom ben
+// const AdminConnection = require("../DbConnection/DbConnection.js"); om te gebruiken indien ik dom ben
 
 // functie die films ophaalt
 function getFilms(callback) {
-    connection.query('select * from `film` order by `film_id` desc LIMIT 10', (err, results) => {
+    connection.query('select * from `film` order by `film_id` asc', (err, results) => {
         if (err) return callback(err);
         callback(null, results);
     });
