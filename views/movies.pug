@@ -3,15 +3,10 @@ extends layout
 block content
   h1= title
 
-  button(onclick="toggleFilms()") Toon/Verberg Films
-  ul#films-list(style="display:none;")
-    each film in films
-      li= film.title
+  // Add Movie Button + Modal
+  button.btn.btn-primary(data-bs-toggle="modal" data-bs-target="#createMovieModal") + Add Movie
 
-
-  button.btn.btn-primary(data-bs-toggle="modal" data-bs-target="#createMovieModal") + Nieuwe Film
-
-
+  // Create Movie Modal
   div.modal.fade#createMovieModal(tabindex="-1" aria-labelledby="createMovieLabel" aria-hidden="true")
     div.modal-dialog
       div.modal-content
@@ -19,7 +14,7 @@ block content
           h5.modal-title#createMovieLabel Nieuwe Film Toevoegen
           button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
         div.modal-body
-          form(method="POST" action="/")
+          form(method="POST" action="/movies/new")
             div.mb-3
               label.form-label(for="title") Title
               input.form-control#title(type="text" name="title" required)
@@ -45,14 +40,47 @@ block content
               input.form-control#special_features(type="text" name="special_features")
             button.btn.btn-success(type="submit") Create Movie
 
+    // Movies Table
+  if films && films.length
+    table.table.table-striped.table-hover.mt-4
+      thead
+        tr
+          th Movie ID
+          th Title
+          th Description
+          th Special Features
+          th Rating
+          th Actions
+      tbody
+        each film in films
+          tr
+            td= film.film_id
+            td= film.title
+            td= film.description || 'No description'
+            td= film.special_features || 'None'
+            td= film.rating || 'N/A'
+            td
+              a.btn.btn-sm.btn-warning(href=`/movies/${film.film_id}/edit`) Edit
+  else
+    p.text-muted.mt-4 No movies found.
+
+  // Pagination controls
+  if totalPages && totalPages > 1
+    nav.mt-4(aria-label="Page navigation")
+      ul.pagination.justify-content-center
+        // Previous button
+        li.page-item(class=currentPage === 1 ? 'disabled' : '')
+          a.page-link(href=`/movies?page=${currentPage - 1}` aria-label="Previous")
+            span(aria-hidden="true") &laquo;
+        // Page numbers
+        each page in [...Array(totalPages).keys()].map(n => n + 1)
+          li.page-item(class=page === currentPage ? 'active' : '')
+            a.page-link(href=`/movies?page=${page}`)= page
+        // Next button
+        li.page-item(class=currentPage === totalPages ? 'disabled' : '')
+          a.page-link(href=`/movies?page=${currentPage + 1}` aria-label="Next")
+            span(aria-hidden="true") &raquo;
 
   //############################## Code
   script.
-    // Toggle filmlijst
-    function toggleFilms() {
-      const list = document.getElementById('films-list');
-      list.style.display = list.style.display === 'none' ? 'block' : 'none';
-    }
-
-
 

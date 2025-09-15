@@ -6,12 +6,8 @@ const MovieController = require('../Controller/Moviecontroller');
 // Toon alle films en formulier
 // router.get('/', MovieController.getAllMovies);
 
-router.get('/', MovieController.getAllMovies, (req, res, next) => {
+router.get('/', MovieController.getAllMovies);
 
-    const view = 'Movies';
-    const model = { title: 'real Movies', films: films };
-    res.render(view, model);
-});
 
 
 

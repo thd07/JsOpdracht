@@ -3,7 +3,7 @@ const createError = require("http-errors");
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
-// const logger = require('morgan');
+const session = require("express-session");
 const logger = require("./src/util/logger");
 
 const indexRouter = require("./src/routes/IndexRoute.js");
@@ -21,11 +21,31 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
+// app.use(
+//     session({
+//         secret: process.env.SESSION_SECRET,
+//         resave: false,
+//         saveUninitialized: true,
+//         cookie: { httpOnly: true, secure: false, maxAge: 60000 },
+//     })
+// );
+
+
+// // middleware to make 'user' available in templates
+// app.use((req, res, next) => {
+//     res.locals.isauthenticated = !!req.session.user
+//     res.locals.username = req.session.user ? req.session.user.username : null
+//     next()
+// });
 
 // routes
 app.use("/", indexRouter);
 app.use("/about", AboutRouter);
 app.use("/movies", MoviesRouter);
+
+
+
+
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
