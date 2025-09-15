@@ -1,9 +1,22 @@
 const MovieService = require('../Services/MovieService');
 
+const ITEMS_PER_PAGE = 15;
+
 function getAllMovies(req, res, next) {
-    MovieService.getMovies((err, movies) => {
+    const page = parseInt(req.query.page, 10) || 1;
+    const offset = (page - 1) * ITEMS_PER_PAGE;
+
+    MovieService.getMoviesPaginated(ITEMS_PER_PAGE, offset, (err, movies, totalCount) => {
         if (err) return next(err);
-        res.render('movies', { title: 'Movies', films: movies });
+
+        const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
+
+        res.render('movies', {
+            title: 'Movies',
+            films: movies,
+            currentPage: page,
+            totalPages,
+        });
     });
 }
 
