@@ -6,15 +6,15 @@ block content
   // Controls (always visible)
   .d-flex.mb-3
     form(action='/movies/search', method='GET', class='d-flex')
-     input.form-control.me-2(type='text', name='search', placeholder='Search movies...')
-     button.btn(type='submit', style='background-color: #007BFF; color: white; border: none;') Search
+      input.form-control.me-2(type='text', name='search', placeholder='Search movies...')
+      button.btn(type='submit', style='background-color: #007BFF; color: white; border: none;') Search
 
   // Add Movie button (only for authenticated users)
   if isauthenticated
-   button.btn.btn-primary.mb-3(
-    data-bs-toggle='modal',
-    data-bs-target='#createMovieModal'
-   ) + Add Movie
+    button.btn.btn-primary.mb-3(
+      data-bs-toggle='modal',
+      data-bs-target='#createMovieModal'
+    ) + Add Movie
 
   // Create Movie Modal
   #createMovieModal.modal.fade(tabindex='-1', aria-labelledby='createMovieLabel', aria-hidden='true')
@@ -157,7 +157,7 @@ block content
     p.text-muted.mt-4 No movies found.
 
   // Pagination
-  if totalPages && totalPages > 1
+  if pages && pages.length && totalPages && totalPages > 1
     nav.mt-4(aria-label='Page navigation')
       ul.pagination.pagination-sm.d-inline-flex.flex-wrap.gap-1.justify-content-center.compact-pagination
         li.page-item(class=currentPage === 1 ? 'disabled' : '')
@@ -167,7 +167,7 @@ block content
         each page in pages
           if page === '...'
             li.page-item.disabled
-              span.page-link ... 
+              span.page-link ...
           else
             li.page-item(class=page === currentPage ? 'active' : '')
               a.page-link(href=`/movies?page=${page}`)= page

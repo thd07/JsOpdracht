@@ -1,24 +1,36 @@
 const dao = require('../DAO/MovieDAO');
 const ITEMS_PER_PAGE = 50;
 
+function buildPages(currentPage, totalPages, edgeCount = 2, aroundCount = 2) {
+    const pages = [];
+    pages.push(1);
+
+    if (currentPage - aroundCount > edgeCount + 2) pages.push('...');
+    const start = Math.max(2, currentPage - aroundCount);
+    const end = Math.min(totalPages - 1, currentPage + aroundCount);
+    for (let i = start; i <= end; i++) pages.push(i);
+
+    if (currentPage + aroundCount < totalPages - edgeCount - 1) pages.push('...');
+    if (totalPages > 1) pages.push(totalPages);
+
+    return pages;
+}
+
 function getMovies(page, callback) {
     const currentPage = parseInt(page, 10) || 1;
     const offset = (currentPage - 1) * ITEMS_PER_PAGE;
+
     dao.getFilms(ITEMS_PER_PAGE, offset, (err, movies, totalCount) => {
         if (err) return callback(err);
+
         const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
-        const edgeCount = 5;
-        let pages = [];
-        for (let i = 1; i <= Math.min(edgeCount, totalPages); i++) pages.push(i);
-        if (totalPages > 2 * edgeCount) pages.push('...');
-        for (let i = Math.max(totalPages - edgeCount + 1, edgeCount + 1); i <= totalPages; i++)
-            pages.push(i);
+        const pages = buildPages(currentPage, totalPages);
 
         callback(null, { movies, totalPages, currentPage, pages });
     });
 }
 
-module.exports = { getMovies };
+
 
 function createMovie(title, description, release_year, length, rating, special_features, callback) {
     const language_id = 1;
@@ -40,12 +52,16 @@ function deleteMovie(film_id, callback) {
 function searchMovie(searchterm, page, callback) {
     const currentPage = parseInt(page, 10) || 1;
     const offset = (currentPage - 1) * ITEMS_PER_PAGE;
+
     dao.searchMovie(ITEMS_PER_PAGE, offset, searchterm, (err, movies, totalCount) => {
         if (err) return callback(err);
 
         const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
-        callback(null, { movies, totalPages, currentPage });
+        const pages = buildPages(currentPage, totalPages);
+
+        callback(null, { movies, totalPages, currentPage, pages });
     });
+
 }
 
 module.exports = { getMovies, createMovie, updateMovie, deleteMovie, searchMovie };

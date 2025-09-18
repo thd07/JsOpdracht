@@ -78,13 +78,13 @@ function searchMovie(req, res, next) {
     const searchterm = req.query.search || '';
     MovieService.searchMovie(searchterm, page, (err, data) => {
         if (err) return next(err);
-
-        const { movies, totalPages, currentPage } = data;
+        const { movies, totalPages, currentPage, pages } = data;
         res.render('movies', {
             title: 'Movies',
             films: movies,
             totalPages,
-            currentPage
+            currentPage,
+            pages
         });
     });
 }
