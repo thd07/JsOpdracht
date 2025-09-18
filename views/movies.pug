@@ -3,44 +3,54 @@ extends layout
 block content
   h1= title
 
-  // Add Movie Button + Modal
-  button.btn.btn-primary(data-bs-toggle="modal" data-bs-target="#createMovieModal") + Add Movie
+  .d-flex.justify-content-between.align-items-center.mb-3
+    form(action='/movies/search', method='GET', class='d-flex')
+      input.form-control.me-2(type='text', name='search', placeholder='Search movies...')
+      button.btn(type='submit', style='background-color: #007BFF; color: white; border: none;') Search
 
-  // Create Movie Modal
-  div.modal.fade#createMovieModal(tabindex="-1" aria-labelledby="createMovieLabel" aria-hidden="true")
-    div.modal-dialog
-      div.modal-content
-        div.modal-header
-          h5.modal-title#createMovieLabel Nieuwe Film Toevoegen
-          button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
-        div.modal-body
-          form(method="POST" action="/movies/new")
-            div.mb-3
-              label.form-label(for="title") Title
-              input.form-control#title(type="text" name="title" required)
-            div.mb-3
-              label.form-label(for="description") Description
-              input.form-control#description(type="text" name="description" required)
-            div.mb-3
-              label.form-label(for="release_year") Release Year
-              input.form-control#release_year(type="number" name="release_year" required)
-            div.mb-3
-              label.form-label(for="length") Length
-              input.form-control#length(type="number" name="length")
-            div.mb-3
-              label.form-label(for="rating") Rating
-              select.form-select#rating(name="rating" required)
-                option(value="G") G
-                option(value="PG") PG
-                option(value="PG-13") PG-13
-                option(value="R") R
-                option(value="NC-17") NC-17
-            div.mb-3
-              label.form-label(for="special_features") Special Features
-              input.form-control#special_features(type="text" name="special_features")
-            button.btn.btn-success(type="submit") Create Movie
 
-    // Movies Table
+  button.btn.btn-primary(
+    data-bs-toggle='modal',
+    data-bs-target='#createMovieModal'
+  ) + Add Movie
+
+  #createMovieModal.modal.fade(tabindex='-1', aria-labelledby='createMovieLabel', aria-hidden='true')
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5#createMovieLabel.modal-title Nieuwe Film Toevoegen
+          button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Close')
+        .modal-body
+          form(action='/movies/new', method='POST')
+            .mb-3
+              label.form-label(for='title') Title
+              input#title.form-control(type='text', name='title', required)
+            .mb-3
+              label.form-label(for='description') Description
+              input#description.form-control(type='text', name='description', required)
+            .mb-3
+              label.form-label(for='release_year') Release Year
+              input#release_year.form-control(type='number', name='release_year', required)
+            .mb-3
+              label.form-label(for='length') Length
+              input#length.form-control(type='number', name='length')
+            .mb-3
+              label.form-label(for='rating') Rating
+              select#rating.form-select(name='rating', required)
+                option(value='G') G
+                option(value='PG') PG
+                option(value='PG-13') PG-13
+                option(value='R') R
+                option(value='NC-17') NC-17
+            .mb-3
+              label.form-label(for='special_features') Special Features
+              select#special_features.form-select(name='special_features', required)
+                option(value='Trailers') Trailers
+                option(value='Commentaries') Commentaries
+                option(value='Deleted Scenes') Deleted Scenes
+                option(value='Behind the Scenes') Behind the Scenes
+            button.btn.btn-success(type='submit') Create Movie
+
   if films && films.length
     table.table.table-striped.table-hover.mt-4
       thead
@@ -60,27 +70,111 @@ block content
             td= film.special_features || 'None'
             td= film.rating || 'N/A'
             td
-              a.btn.btn-sm.btn-warning(href=`/movies/${film.film_id}/edit`) Edit
+              button.btn.btn-sm.btn-warning(
+                type='button',
+                data-bs-toggle='modal',
+                data-bs-target=`#editMovieModal-${film.film_id}`
+              ) Edit 
+              button.btn.btn-sm.btn-danger(
+                type='button',
+                data-bs-toggle='modal',
+                data-bs-target=`#deleteMovieModal-${film.film_id}`
+              ) Delete
+
+          .modal.fade(id=`editMovieModal-${film.film_id}`, tabindex='-1', aria-labelledby=`editMovieLabel-${film.film_id}`, aria-hidden='true')
+            .modal-dialog.modal-lg
+              .modal-content
+                .modal-header
+                  h5.modal-title(id=`editMovieLabel-${film.film_id}`) Edit Movie
+                  button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Close')
+                .modal-body
+                  form(action=`/movies/${film.film_id}/edit`, method='POST')
+                    .mb-3
+                      label.form-label(for='title') Title
+                      input.form-control(type='text', name='title', value=film.title, required)
+                    .mb-3
+                      label.form-label(for='description') Description
+                      input.form-control(type='text', name='description', value=film.description, required)
+                    .mb-3
+                      label.form-label(for='release_year') Release Year
+                      input.form-control(type='number', name='release_year', value=film.release_year, required)
+                    .mb-3
+                      label.form-label(for='language_id') Language ID
+                      input.form-control(type='number', name='language_id', value=film.language_id, required)
+                    .mb-3
+                      label.form-label(for='rental_duration') Rental Duration
+                      input.form-control(type='number', name='rental_duration', value=film.rental_duration, required)
+                    .mb-3
+                      label.form-label(for='rental_rate') Rental Rate
+                      input.form-control(type='number', step='0.01', name='rental_rate', value=film.rental_rate, required)
+                    .mb-3
+                      label.form-label(for='length') Length
+                      input.form-control(type='number', name='length', value=film.length)
+                    .mb-3
+                      label.form-label(for='replacement_cost') Replacement Cost
+                      input.form-control(type='number', step='0.01', name='replacement_cost', value=film.replacement_cost, required)
+                    .mb-3
+                      label.form-label(for='rating') Rating
+                      select.form-select(name='rating', required)
+                        option(value='G', selected=film.rating==='G') G
+                        option(value='PG', selected=film.rating==='PG') PG
+                        option(value='PG-13', selected=film.rating==='PG-13') PG-13
+                        option(value='R', selected=film.rating==='R') R
+                        option(value='NC-17', selected=film.rating==='NC-17') NC-17
+                    .mb-3
+                      label.form-label(for='special_features') Special Features
+                      select.form-select(name='special_features', required)
+                        option(value='Trailers', selected=film.special_features==='Trailers') Trailers
+                        option(value='Commentaries', selected=film.special_features==='Commentaries') Commentaries
+                        option(value='Deleted Scenes', selected=film.special_features==='Deleted Scenes') Deleted Scenes
+                        option(value='Behind the Scenes', selected=film.special_features==='Behind the Scenes') Behind the Scenes
+                    button.btn.btn-success(type='submit') Save Changes
+                    input(type='hidden', name='film_id', value=film.film_id)
+
+          .modal.fade(id=`deleteMovieModal-${film.film_id}`, tabindex='-1', aria-labelledby=`deleteMovieLabel-${film.film_id}`, aria-hidden='true')
+            .modal-dialog
+              .modal-content
+                .modal-header
+                  h5.modal-title(id=`deleteMovieLabel-${film.film_id}`) Delete Movie
+                  button.btn-close(type='button', data-bs-dismiss='modal', aria-label='Close')
+                .modal-body
+                  p Type the movie title "#{film.title}" to confirm deletion.
+                  input.form-control(type='text', id=`deleteConfirm-${film.film_id}`, placeholder='Enter movie title')
+                .modal-footer
+                  button.btn.btn-secondary(type='button', data-bs-dismiss='modal') Cancel
+                  button.btn.btn-danger(type='button', onclick=`confirmDelete(${film.film_id}, '${film.title}')`) Delete
+
   else
     p.text-muted.mt-4 No movies found.
 
-  // Pagination controls
   if totalPages && totalPages > 1
-    nav.mt-4(aria-label="Page navigation")
-      ul.pagination.justify-content-center
-        // Previous button
-        li.page-item(class=currentPage === 1 ? 'disabled' : '')
-          a.page-link(href=`/movies?page=${currentPage - 1}` aria-label="Previous")
-            span(aria-hidden="true") &laquo;
-        // Page numbers
-        each page in [...Array(totalPages).keys()].map(n => n + 1)
+  nav.mt-4(aria-label='Page navigation')
+    ul.pagination.pagination-sm.d-inline-flex.flex-wrap.gap-1.justify-content-center.compact-pagination
+      li.page-item(class=currentPage === 1 ? 'disabled' : '')
+        a.page-link(href=`/movies?page=${currentPage - 1}`, aria-label='Previous')
+          span(aria-hidden='true') &laquo;
+      
+      each page in pages
+        if page === '...'
+          li.page-item.disabled
+            span.page-link ... 
+        else
           li.page-item(class=page === currentPage ? 'active' : '')
             a.page-link(href=`/movies?page=${page}`)= page
-        // Next button
-        li.page-item(class=currentPage === totalPages ? 'disabled' : '')
-          a.page-link(href=`/movies?page=${currentPage + 1}` aria-label="Next")
-            span(aria-hidden="true") &raquo;
 
-  //############################## Code
+      li.page-item(class=currentPage === totalPages ? 'disabled' : '')
+        a.page-link(href=`/movies?page=${currentPage + 1}`, aria-label='Next')
+          span(aria-hidden='true') &raquo;
+
+
   script.
-
+    function confirmDelete(id, title) {
+      const input = document.getElementById(`deleteConfirm-${id}`).value;
+      if (input === title) {
+        fetch(`/movies/${id}/delete`, { method: 'POST' })
+          .then(() => location.reload())
+          .catch(err => console.error(err));
+      } else {
+        alert('Title does not match. Deletion cancelled.');
+      }
+    }
