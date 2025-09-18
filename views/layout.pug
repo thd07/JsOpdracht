@@ -18,12 +18,19 @@ html
               a.nav-link.active(aria-current="page", href="/movies") Movies
             li.nav-item
               a.nav-link(href="/about") About
-          //- Login/Register links rechts
+          //- Right side: login or user info
           ul.navbar-nav.ms-auto.mb-2.mb-lg-0
-            li.nav-item
-              a.nav-link(href="/auth/login") Login
-            li.nav-item
-              a.nav-link(href="/auth/register") Register
+            if !isauthenticated
+              li.nav-item
+                a.nav-link(href="/auth/login") Login
+            else
+              li.nav-item
+                span.nav-link Hello, #{username}!
+              li.nav-item
+                a.nav-link(href="/auth/register") Register
+              li.nav-item
+                form(action="/auth/logout", method="POST")
+                  button.btn.btn-link.nav-link(type="submit") Logout
 
     //- Page content
     .mt-4

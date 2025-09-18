@@ -23,7 +23,7 @@ module.exports = {
             }
 
             req.session.user = user;
-            return res.render('index', { user });
+            return res.redirect('/movies');;
         });
     },
 
@@ -36,7 +36,7 @@ module.exports = {
             }
 
             req.session.user = user;
-            return res.render('index', { user });
+            return res.redirect('/movies');
         });
     },
 
