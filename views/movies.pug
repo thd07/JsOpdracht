@@ -3,17 +3,20 @@ extends layout
 block content
   h1= title
 
-  .d-flex.justify-content-between.align-items-center.mb-3
+  // Controls (always visible)
+  .d-flex.mb-3
     form(action='/movies/search', method='GET', class='d-flex')
-      input.form-control.me-2(type='text', name='search', placeholder='Search movies...')
-      button.btn(type='submit', style='background-color: #007BFF; color: white; border: none;') Search
+     input.form-control.me-2(type='text', name='search', placeholder='Search movies...')
+     button.btn(type='submit', style='background-color: #007BFF; color: white; border: none;') Search
 
-
-  button.btn.btn-primary(
+  // Add Movie button (only for authenticated users)
+  if isauthenticated
+   button.btn.btn-primary.mb-3(
     data-bs-toggle='modal',
     data-bs-target='#createMovieModal'
-  ) + Add Movie
+   ) + Add Movie
 
+  // Create Movie Modal
   #createMovieModal.modal.fade(tabindex='-1', aria-labelledby='createMovieLabel', aria-hidden='true')
     .modal-dialog
       .modal-content
@@ -51,6 +54,7 @@ block content
                 option(value='Behind the Scenes') Behind the Scenes
             button.btn.btn-success(type='submit') Create Movie
 
+  // Table of movies
   if films && films.length
     table.table.table-striped.table-hover.mt-4
       thead
@@ -70,17 +74,21 @@ block content
             td= film.special_features || 'None'
             td= film.rating || 'N/A'
             td
-              button.btn.btn-sm.btn-warning(
-                type='button',
-                data-bs-toggle='modal',
-                data-bs-target=`#editMovieModal-${film.film_id}`
-              ) Edit 
-              button.btn.btn-sm.btn-danger(
-                type='button',
-                data-bs-toggle='modal',
-                data-bs-target=`#deleteMovieModal-${film.film_id}`
-              ) Delete
+              if isauthenticated
+                button.btn.btn-sm.btn-warning(
+                  type='button',
+                  data-bs-toggle='modal',
+                  data-bs-target=`#editMovieModal-${film.film_id}`
+                ) Edit
+                button.btn.btn-sm.btn-danger(
+                  type='button',
+                  data-bs-toggle='modal',
+                  data-bs-target=`#deleteMovieModal-${film.film_id}`
+                ) Delete
+              else
+                span.text-muted Not allowed
 
+          // Edit Movie Modal
           .modal.fade(id=`editMovieModal-${film.film_id}`, tabindex='-1', aria-labelledby=`editMovieLabel-${film.film_id}`, aria-hidden='true')
             .modal-dialog.modal-lg
               .modal-content
@@ -131,6 +139,7 @@ block content
                     button.btn.btn-success(type='submit') Save Changes
                     input(type='hidden', name='film_id', value=film.film_id)
 
+          // Delete Movie Modal
           .modal.fade(id=`deleteMovieModal-${film.film_id}`, tabindex='-1', aria-labelledby=`deleteMovieLabel-${film.film_id}`, aria-hidden='true')
             .modal-dialog
               .modal-content
@@ -147,25 +156,25 @@ block content
   else
     p.text-muted.mt-4 No movies found.
 
+  // Pagination
   if totalPages && totalPages > 1
-  nav.mt-4(aria-label='Page navigation')
-    ul.pagination.pagination-sm.d-inline-flex.flex-wrap.gap-1.justify-content-center.compact-pagination
-      li.page-item(class=currentPage === 1 ? 'disabled' : '')
-        a.page-link(href=`/movies?page=${currentPage - 1}`, aria-label='Previous')
-          span(aria-hidden='true') &laquo;
-      
-      each page in pages
-        if page === '...'
-          li.page-item.disabled
-            span.page-link ... 
-        else
-          li.page-item(class=page === currentPage ? 'active' : '')
-            a.page-link(href=`/movies?page=${page}`)= page
+    nav.mt-4(aria-label='Page navigation')
+      ul.pagination.pagination-sm.d-inline-flex.flex-wrap.gap-1.justify-content-center.compact-pagination
+        li.page-item(class=currentPage === 1 ? 'disabled' : '')
+          a.page-link(href=`/movies?page=${currentPage - 1}`, aria-label='Previous')
+            span(aria-hidden='true') &laquo;
 
-      li.page-item(class=currentPage === totalPages ? 'disabled' : '')
-        a.page-link(href=`/movies?page=${currentPage + 1}`, aria-label='Next')
-          span(aria-hidden='true') &raquo;
+        each page in pages
+          if page === '...'
+            li.page-item.disabled
+              span.page-link ... 
+          else
+            li.page-item(class=page === currentPage ? 'active' : '')
+              a.page-link(href=`/movies?page=${page}`)= page
 
+        li.page-item(class=currentPage === totalPages ? 'disabled' : '')
+          a.page-link(href=`/movies?page=${currentPage + 1}`, aria-label='Next')
+            span(aria-hidden='true') &raquo;
 
   script.
     function confirmDelete(id, title) {
