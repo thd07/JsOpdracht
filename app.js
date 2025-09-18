@@ -9,6 +9,7 @@ const logger = require("./src/util/logger");
 const indexRouter = require("./src/routes/IndexRoute.js");
 const AboutRouter = require("./src/routes/AboutRoute.js");
 const MoviesRouter = require("./src/routes/MoviesRoute.js");
+const AuthRouter = require("./src/routes/AuthRoute.js");
 
 const app = express();
 
@@ -21,27 +22,33 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
-// app.use(
-//     session({
-//         secret: process.env.SESSION_SECRET,
-//         resave: false,
-//         saveUninitialized: true,
-//         cookie: { httpOnly: true, secure: false, maxAge: 60000 },
-//     })
-// );
+
+app.use(
+    session({
+        name: 'sessionId',                     // cookie name
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            secure: false,
+            maxAge: 1000 * 60 * 60              // 1 hour
+        }
+    })
+);
 
 
-// // middleware to make 'user' available in templates
-// app.use((req, res, next) => {
-//     res.locals.isauthenticated = !!req.session.user
-//     res.locals.username = req.session.user ? req.session.user.username : null
-//     next()
-// });
+app.use((req, res, next) => {
+    res.locals.isauthenticated = !!req.session.user;
+    res.locals.username = req.session.user ? req.session.user.username : null;
+    next();
+});
 
 // routes
 app.use("/", indexRouter);
 app.use("/about", AboutRouter);
 app.use("/movies", MoviesRouter);
+app.use("/auth", AuthRouter);
 
 
 
