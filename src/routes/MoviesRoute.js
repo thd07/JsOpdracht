@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const MovieController = require('../Controller/Moviecontroller');
+const MovieController = require('../Controller/MovieController');
 // browser kan alleen get en post, dus put en delete via post
 
 router.get('/', MovieController.getAllMovies);

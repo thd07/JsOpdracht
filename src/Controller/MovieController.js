@@ -41,7 +41,7 @@ function updateMovie(req, res, next) {
         length,
         replacement_cost,
         rating = null,
-        special_features = null
+        special_features = null,
     } = req.body;
 
     const id = toNumber(film_id);
@@ -76,18 +76,26 @@ function deleteMovie(req, res, next) {
 function searchMovie(req, res, next) {
     const page = req.query.page || 1;
     const searchterm = req.query.search || '';
-    MovieService.searchMovie(searchterm, page, (err, data) => {
-        if (err) return next(err);
-        const { movies, totalPages, currentPage, pages } = data;
-        res.render('movies', {
-            title: 'Movies',
-            films: movies,
-            totalPages,
-            currentPage,
-            pages
-        });
-    });
+    const { rating, isActive, specialFeatures, rentalRate } = req.query;
+
+    MovieService.searchMovie(
+        searchterm,
+        page,
+        { rating, isActive, specialFeatures, rentalRate },
+        (err, data) => {
+            if (err) return next(err);
+            const { movies, totalPages, currentPage, pages } = data;
+            res.render('movies', {
+                title: 'Movies',
+                films: movies,
+                totalPages,
+                currentPage,
+                pages
+            });
+        }
+    );
 }
+
 
 
 module.exports = { getAllMovies, makeMovie, updateMovie, deleteMovie, searchMovie };

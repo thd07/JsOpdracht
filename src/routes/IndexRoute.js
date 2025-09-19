@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const MovieController = require('../Controller/Moviecontroller');
+const MovieController = require('../Controller/MovieController');
 
 router.get('/', (req, res, next) => {
     const view = 'index';

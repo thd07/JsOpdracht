@@ -1,13 +1,17 @@
+const logger = require('../util/logger.js');
 const connection = require("../DbConnection/DbConnection.js");
-// const AdminConnection = require("../DbConnection/DbConnection.js"); om te gebruiken indien ik dom ben
 
 // functie die films ophaalt
 function getFilms(limit, offset, callback) {
     const sql = `
-    SELECT SQL_CALC_FOUND_ROWS *
-    FROM film
-    WHERE isActive = TRUE
-    ORDER BY film_id ASC
+    SELECT SQL_CALC_FOUND_ROWS 
+           f.*,
+           COUNT(i.inventory_id) AS stock
+    FROM film f
+    LEFT JOIN inventory i ON f.film_id = i.film_id
+    WHERE f.isActive = TRUE
+    GROUP BY f.film_id
+    ORDER BY f.film_id ASC
     LIMIT ? OFFSET ?`;
     connection.query(sql, [limit, offset], (err, results) => {
         if (err) return callback(err);
@@ -20,68 +24,87 @@ function getFilms(limit, offset, callback) {
 }
 
 
-function addFilm(title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, callback) {
-    const sql = 'INSERT INTO `film` (`title`, `description`, `release_year`, `language_id`, `rental_duration`, `rental_rate`, `length`, `replacement_cost`, `rating`, `special_features`, `last_update`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-    const values = [title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update];
+function manageFilms(film_id, title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, type, callback) {
+    let sql = '';
+    let values = [];
+
+    switch (type) {
+        case 'delete':
+            sql = 'UPDATE film SET isActive = FALSE WHERE film_id = ?';
+            values = [film_id];
+            break;
+        case 'create':
+            sql = `
+                INSERT INTO film 
+                (title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `;
+            values = [title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update];
+            break;
+        case 'update':
+            sql = `
+                UPDATE film
+                SET title=?, description=?, release_year=?, language_id=?, rental_duration=?, rental_rate=?, length=?, replacement_cost=?, rating=?, special_features=?, last_update=?
+                WHERE film_id=?
+            `;
+            values = [title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, film_id];
+            break;
+        default:
+            logger.debug('default called, error occurred');
+            return callback(new Error("Invalid type passed to manageFilms"));
+    }
+
+
     connection.query(sql, values, (err, results) => {
         if (err) return callback(err);
         callback(null, results);
     });
 }
 
-function updateFilm(film_id, title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, callback) {
-    const sql = 'UPDATE `film` SET `title` = ?, `description` = ?, `release_year` = ?, `language_id` = ?, `rental_duration` = ?, `rental_rate` = ?, `length` = ?, `replacement_cost` = ?, `rating` = ?, `special_features` = ?, `last_update` = ? WHERE `film_id` = ?';
-    const values = [title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update, film_id];
-    connection.query(sql, values, (err, results) => {
-        if (err) return callback(err);
-        callback(null, results);
-    });
-}
-function deleteFilm(film_id, callback) {
-    const sql = 'UPDATE film SET isActive = FALSE WHERE film_id = ?;';
-    const values = [film_id];
-    connection.query(sql, values, (err, results) => {
-        if (err) return callback(err);
-        callback(null, results);
-    });
-}
-function searchMovie(limit, offset, searchTerm, callback) {
-    const sql = `
-        SELECT SQL_CALC_FOUND_ROWS *
-        FROM film
-        WHERE (LOWER(title) LIKE ? OR LOWER(description) LIKE ?)
-        AND isActive = TRUE
-        ORDER BY film_id ASC
-        LIMIT ? OFFSET ?`;
-    const likeTerm = `%${searchTerm.toLowerCase()}%`;
-    connection.query(sql, [likeTerm, likeTerm, limit, offset], (err, results) => {
+
+function searchMovie(limit, offset, searchTerm, filters, callback) {
+    let sql = `
+        SELECT SQL_CALC_FOUND_ROWS f.*, COUNT(i.inventory_id) AS stock
+        FROM film f
+        LEFT JOIN inventory i ON f.film_id = i.film_id
+        WHERE (LOWER(f.title) LIKE ? OR LOWER(f.description) OR LOWER(f.film_id)LIKE ?)`;
+    const params = [`%${searchTerm.toLowerCase()}%`, `%${searchTerm.toLowerCase()}%`];
+
+    // Apply filters
+    if (filters.rating) {
+        sql += ` AND f.rating = ?`;
+        params.push(filters.rating);
+    }
+
+    if (filters.isActive === 'true' || filters.isActive === 'false') {
+        sql += ` AND f.isActive = ?`;
+        params.push(filters.isActive === 'true' ? 1 : 0);
+    }
+
+    if (filters.specialFeatures) {
+        sql += ` AND f.special_features LIKE ?`;
+        params.push(`%${filters.specialFeatures}%`);
+    }
+
+    if (filters.rentalRate) {
+        sql += ` AND f.rental_rate <= ?`;
+        params.push(Number(filters.rentalRate));
+    }
+
+    sql += ` GROUP BY f.film_id ORDER BY f.film_id ASC LIMIT ? OFFSET ?`;
+    params.push(limit, offset);
+
+    connection.query(sql, params, (err, results) => {
         if (err) return callback(err);
         connection.query('SELECT FOUND_ROWS() AS total', (err2, countResults) => {
             if (err2) return callback(err2);
-            const totalCount = countResults[0].total;
-            callback(null, results, totalCount);
+            callback(null, results, countResults[0].total);
         });
     });
 }
 
-function getOldFilms(limit, offset, callback) {
-    const sql = `
-    SELECT SQL_CALC_FOUND_ROWS *
-    FROM film
-    WHERE isActive = FALSE
-    ORDER BY film_id ASC
-    LIMIT ? OFFSET ?`;
-    connection.query(sql, [limit, offset], (err, results) => {
-        if (err) return callback(err);
-        connection.query('SELECT FOUND_ROWS() AS total', (err2, countResults) => {
-            if (err2) return callback(err2);
-            const totalCount = countResults[0].total;
-            callback(null, results, totalCount);
-        });
-    });
-
-}
 
 
 
-module.exports = { addFilm, getFilms, updateFilm, deleteFilm, searchMovie, getOldFilms };
+
+module.exports = { getFilms, searchMovie, manageFilms };

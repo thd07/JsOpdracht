@@ -1,4 +1,12 @@
 extends layout
 
 block content
-  h1.text-start= title
+ div.container
+ div.container.text-center.my-5
+  h1 Welcome to My Movie Library!
+  p.lead Explore, manage, and enjoy the movie collection.
+  if !isauthenticated
+    a.btn.btn-primary.me-2(href='/auth/login') Login
+    a.btn.btn-primary(href='/movies') Browse Movies
+  else
+    a.btn.btn-primary(href='/movies') Browse Movies
