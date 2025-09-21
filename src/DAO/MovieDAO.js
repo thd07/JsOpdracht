@@ -1,5 +1,6 @@
 const logger = require('../util/logger.js');
 const connection = require("../DbConnection/DbConnection.js");
+const { log } = require('winston');
 
 // functie die films ophaalt
 function getFilms(limit, offset, callback) {
@@ -30,10 +31,12 @@ function manageFilms(film_id, title, description, release_year, language_id, ren
 
     switch (type) {
         case 'delete':
+            logger.debug('delete called');
             sql = 'UPDATE film SET isActive = FALSE WHERE film_id = ?';
             values = [film_id];
             break;
         case 'create':
+            logger.debug('create called');
             sql = `
                 INSERT INTO film 
                 (title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update)
@@ -42,6 +45,7 @@ function manageFilms(film_id, title, description, release_year, language_id, ren
             values = [title, description, release_year, language_id, rental_duration, rental_rate, length, replacement_cost, rating, special_features, last_update];
             break;
         case 'update':
+            logger.debug('update called');
             sql = `
                 UPDATE film
                 SET title=?, description=?, release_year=?, language_id=?, rental_duration=?, rental_rate=?, length=?, replacement_cost=?, rating=?, special_features=?, last_update=?
@@ -62,21 +66,39 @@ function manageFilms(film_id, title, description, release_year, language_id, ren
 }
 
 
-function searchMovie(limit, offset, searchTerm, filters, callback) {
+function searchMovie(limit, offset, searchTerm, filters = {}, callback) {
     let sql = `
         SELECT SQL_CALC_FOUND_ROWS f.*, COUNT(i.inventory_id) AS stock
         FROM film f
         LEFT JOIN inventory i ON f.film_id = i.film_id
-        WHERE (LOWER(f.title) LIKE ? OR LOWER(f.description) OR LOWER(f.film_id)LIKE ?)`;
-    const params = [`%${searchTerm.toLowerCase()}%`, `%${searchTerm.toLowerCase()}%`];
+        WHERE (LOWER(f.title) LIKE ? 
+            OR LOWER(f.description) LIKE ? 
+            OR LOWER(f.film_id) LIKE ?)`;
 
-    // Apply filters
+    const params = [
+        `%${searchTerm.toLowerCase()}%`,
+        `%${searchTerm.toLowerCase()}%`,
+        `%${searchTerm.toLowerCase()}%`
+    ];
+
+    // ✅ If no filters provided or isActive not specified, force active movies
+    const hasFilters =
+        filters.rating ||
+        filters.specialFeatures ||
+        filters.rentalRate ||
+        filters.isActive !== undefined;
+
+    if (!hasFilters || filters.isActive === undefined) {
+        sql += ` AND f.isActive = 1`;
+    }
+
+    // ✅ Apply filters when present
     if (filters.rating) {
         sql += ` AND f.rating = ?`;
         params.push(filters.rating);
     }
 
-    if (filters.isActive === 'true' || filters.isActive === 'false') {
+    if (filters.isActive !== undefined) {
         sql += ` AND f.isActive = ?`;
         params.push(filters.isActive === 'true' ? 1 : 0);
     }

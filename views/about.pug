@@ -1,5 +1,78 @@
 extends layout
 
 block content
- div.container
-  h1= title
+  .container.mt-4
+    h1 About - User Stories en Acceptatiecriteria
+    p.text-muted Eindgebruiker: Staff (personeel van de videotheek)
+
+    h2 User Stories
+    ol
+      li Als staff-lid wil ik kunnen inloggen, zodat ik toegang heb tot het beheer van films.
+      li Als staff-lid wil ik kunnen uitloggen, zodat ik mijn sessie veilig kan beëindigen.
+      li Als staff-lid wil ik films kunnen toevoegen, zodat ik het filmaanbod kan uitbreiden.
+      li Als staff-lid wil ik films kunnen bewerken, zodat ik foutieve gegevens kan corrigeren.
+      li Als staff-lid wil ik films kunnen deactiveren (soft delete), zodat inactieve films niet meer in de lijst verschijnen.
+      li Als staff-lid wil ik films kunnen zoeken en filteren, zodat ik snel de juiste film kan vinden.
+      li Als staff-lid wil ik een duidelijk overzicht van de films, zodat ik goed inzicht heb over wat er wel en niet is.
+      li Als staff-lid wil ik voorraad (stock) kunnen bekijken, zodat ik de kan zien of de films in voorraad zijn.
+      li Als staff-lid wil ik een overzicht van alle film-details kunnen zien, zodat ik geïnformeerde beslissingen kan nemen.
+      li Als staff-lid wil ik een nieuw staff member kunnen toevoegen, zodat ik nieuwe medewerkers toegang kan geven tot het systeem.
+    h2.mt-5 Acceptatiecriteria
+
+    h3 1. Inloggen/Uitloggen
+    ul
+      li Login-formulier bevat verplichte velden voor gebruikersnaam en wachtwoord.
+      li Onjuiste inloggegevens tonen een duidelijke foutmelding.
+      li Na succesvol inloggen wordt de gebruiker doorgestuurd naar de filmlijst.
+      li Uitloggen verwijdert de sessie en stuurt terug naar de loginpagina.
+
+    h3 2. Film toevoegen
+    ul
+      li Formulier bevat verplichte velden: Titel, Beschrijving, Release-jaar, Lengte, Rating, Special Features.
+      li Na opslaan verschijnt de nieuwe film in de filmlijst.
+      li Onvolledige velden geven een foutmelding.
+
+    h3 3. Film bewerken
+    ul
+      li Huidige gegevens worden vooraf ingevuld in het formulier.
+      li Aanpassingen worden opgeslagen en zichtbaar in de lijst.
+      li Voorraad kan worden aangepast naar een geldig geheel getal.
+
+    h3 4. Film deactiveren (Soft Delete)
+    ul
+      li Bij verwijderen wordt `isActive` op FALSE gezet.
+      li Film verdwijnt uit de standaardweergave maar blijft in de database.
+
+    h3 5. Zoeken en filteren
+    ul
+      li Zoekbalk kan zoeken op titel, beschrijving of film-ID.
+      li Filters beschikbaar voor rating, actief/inactief, special features en rental rate.
+      li Paginatie blijft werken na zoekopdrachten of filters.
+
+    h3 6. Paginatie
+    ul
+      li Maximaal 50 films per pagina zichtbaar.
+      li Dynamisch aangepast op basis van zoekresultaten.
+      li Navigeren naar een andere pagina behoudt filters en zoektermen.
+
+    h3 7. Voorraadbeheer
+    ul
+      li Voorraad wordt berekend uit de inventory-tabel.
+      li Alleen staff kan voorraad aanpassen via de edit-pagina.
+
+    h3 8. Film-details bekijken
+    ul
+      li Klikken op een film toont een detailpagina.
+      li Detailpagina bevat alle informatie inclusief voorraad en rating.
+
+    h3 9. Veiligheid en foutafhandeling
+    ul
+      li Alleen ingelogde staff kan beheeracties uitvoeren.
+      li Alle formulieren valideren invoer en tonen duidelijke foutmeldingen.
+      li Onverwachte fouten worden gelogd en geven een gebruikersvriendelijke melding.
+
+    h3 10. tests
+    ul
+      li de tests worden uitgevoerd via cypress.
+      li de test test op alle CRUD functionaliteiten.
+      li delete test faalt als er meerdere films aanwezig zijn met dezelfde naam.
