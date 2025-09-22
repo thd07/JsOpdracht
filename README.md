@@ -88,6 +88,3 @@ Tests:
 End-to-end tests worden uitgevoerd met Cypress:
 
 npx cypress open
-
-
-Wil je dat ik deze tekst direct omzet naar een kant-en-klare README.md-file die je kunt downloaden?
